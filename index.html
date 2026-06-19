@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Travel Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --deep: #0a0f1e;
+    --navy: #0d1b3e;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --text-muted: #a0a8b8;
+    --card-bg: #111827;
+    --overlay: rgba(10,15,30,0.6);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top:0; width:100%; z-index:1000;
+    padding: 1.2rem 5%;
+    display: flex; align-items:center; justify-content:space-between;
+    backdrop-filter: blur(18px);
+    background: rgba(10,15,30,0.75);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    transition: background 0.3s;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight:900;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-links { display:flex; gap:2.5rem; list-style:none; }
+  .nav-links a {
+    text-decoration:none; color: var(--white);
+    font-size:0.9rem; font-weight:500; letter-spacing:0.5px;
+    position:relative; padding-bottom:4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:0; left:0;
+    width:0; height:2px; background:var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width:100%; }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+  .hamburger span { width:25px; height:2px; background:var(--white); transition:0.3s; }
+
+  /* ── HERO SLIDER ── */
+  #home {
+    position:relative; height:100vh; overflow:hidden;
+  }
+  .slides { width:100%; height:100%; position:relative; }
+  .slide {
+    position:absolute; inset:0;
+    background-size:cover; background-position:center;
+    opacity:0; transition: opacity 1.2s ease;
+  }
+  .slide.active { opacity:1; }
+  .slide::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(10,15,30,0.75) 0%, rgba(10,15,30,0.3) 60%, transparent 100%);
+  }
+
+  .slide-1 { background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80'); }
+  .slide-2 { background-image: url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1600&q=80'); }
+  .slide-3 { background-image: url('https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1600&q=80'); }
+  .slide-4 { background-image: url('https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1600&q=80'); }
+
+  .hero-content {
+    position:absolute; top:50%; left:8%;
+    transform: translateY(-50%);
+    max-width:620px;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+  .hero-tag {
+    display:inline-block;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold); font-size:0.75rem;
+    letter-spacing:3px; text-transform:uppercase;
+    padding: 6px 18px; border-radius:50px;
+    margin-bottom:1.5rem;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight:900; line-height:1.1;
+    margin-bottom:1.2rem;
+  }
+  .hero-title em { color:var(--gold); font-style:italic; }
+  .hero-sub {
+    color: rgba(255,255,255,0.75);
+    font-size:1.05rem; line-height:1.7;
+    margin-bottom:2.2rem; font-weight:300;
+  }
+  .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--deep); font-weight:700;
+    padding:14px 32px; border-radius:4px;
+    text-decoration:none; font-size:0.9rem;
+    letter-spacing:0.5px; transition:0.3s;
+    border:2px solid var(--gold);
+  }
+  .btn-primary:hover { background:transparent; color:var(--gold); }
+  .btn-outline {
+    background:transparent; color:var(--white);
+    border:2px solid rgba(255,255,255,0.4);
+    padding:14px 32px; border-radius:4px;
+    text-decoration:none; font-size:0.9rem;
+    transition:0.3s;
+  }
+  .btn-outline:hover { border-color:var(--white); }
+
+  .slider-dots {
+    position:absolute; bottom:2.5rem; left:50%;
+    transform:translateX(-50%);
+    display:flex; gap:10px;
+  }
+  .dot {
+    width:8px; height:8px; border-radius:50%;
+    background: rgba(255,255,255,0.3);
+    cursor:pointer; transition:0.3s;
+    border:none;
+  }
+  .dot.active { background:var(--gold); transform:scale(1.3); }
+
+  .slider-arrows {
+    position:absolute; top:50%; right:4%;
+    transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .arrow {
+    width:44px; height:44px; border-radius:50%;
+    background: rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.2);
+    color:var(--white); font-size:1.2rem;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:0.3s; backdrop-filter:blur(6px);
+  }
+  .arrow:hover { background:var(--gold); border-color:var(--gold); color:var(--deep); }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 100px 5%; }
+  .section-label {
+    color:var(--gold); font-size:0.75rem;
+    letter-spacing:4px; text-transform:uppercase;
+    margin-bottom:0.75rem;
+    display:block;
+  }
+  .section-title {
+    font-family:'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight:900; line-height:1.2;
+    margin-bottom:1rem;
+  }
+  .section-sub {
+    color:var(--text-muted); font-size:1rem;
+    line-height:1.7; max-width:500px;
+  }
+  .section-header { margin-bottom:3.5rem; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    background: rgba(201,168,76,0.08);
+    border-top: 1px solid rgba(201,168,76,0.2);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    padding: 2.5rem 5%;
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:2rem; text-align:center;
+  }
+  .stat-num {
+    font-family:'Playfair Display',serif;
+    font-size:2.4rem; color:var(--gold); font-weight:900;
+  }
+  .stat-label { color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem; }
+
+  /* ── PACKAGES ── */
+  #packages { background: #070d1a; }
+  .packages-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(300px,1fr));
+    gap:2rem;
+  }
+  .pkg-card {
+    background:var(--card-bg);
+    border-radius:12px; overflow:hidden;
+    border:1px solid rgba(255,255,255,0.07);
+    transition: transform 0.4s, box-shadow 0.4s;
+    position:relative;
+  }
+  .pkg-card:hover {
+    transform:translateY(-10px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.3);
+  }
+  .pkg-img {
+    width:100%; height:220px; object-fit:cover;
+    display:block; transition:transform 0.6s;
+  }
+  .pkg-card:hover .pkg-img { transform:scale(1.06); }
+  .pkg-img-wrap { overflow:hidden; position:relative; }
+  .pkg-badge {
+    position:absolute; top:14px; right:14px;
+    background:var(--gold); color:var(--deep);
+    font-size:0.72rem; font-weight:700;
+    padding:5px 12px; border-radius:50px;
+    letter-spacing:0.5px; text-transform:uppercase;
+  }
+  .pkg-body { padding:1.5rem 1.6rem 1.8rem; }
+  .pkg-country {
+    font-size:0.72rem; color:var(--gold);
+    letter-spacing:3px; text-transform:uppercase;
+    margin-bottom:0.5rem; display:block;
+  }
+  .pkg-name {
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem; font-weight:700;
+    margin-bottom:0.75rem;
+  }
+  .pkg-desc { color:var(--text-muted); font-size:0.88rem; line-height:1.6; margin-bottom:1.2rem; }
+  .pkg-meta {
+    display:flex; gap:1.2rem; margin-bottom:1.4rem;
+    font-size:0.82rem; color:var(--text-muted);
+  }
+  .pkg-meta span { display:flex; align-items:center; gap:5px; }
+  .pkg-meta i { color:var(--gold); }
+  .pkg-footer {
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .pkg-price { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--gold); font-weight:700; }
+  .pkg-price small { font-family:'DM Sans',sans-serif; font-size:0.75rem; color:var(--text-muted); display:block; }
+  .btn-book {
+    background:transparent; border:1px solid var(--gold);
+    color:var(--gold); padding:9px 20px;
+    border-radius:4px; font-size:0.82rem; font-weight:600;
+    cursor:pointer; transition:0.3s; text-decoration:none;
+    letter-spacing:0.3px;
+  }
+  .btn-book:hover { background:var(--gold); color:var(--deep); }
+
+  /* ── BOOKING ── */
+  #booking {
+    background: linear-gradient(135deg, #0a0f1e 0%, #0d1b3e 100%);
+    position:relative; overflow:hidden;
+  }
+  #booking::before {
+    content:''; position:absolute;
+    width:600px; height:600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top:-200px; right:-100px; pointer-events:none;
+  }
+  .booking-layout {
+    display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;
+  }
+  .booking-info h2 { font-family:'Playfair Display',serif; font-size:2.8rem; font-weight:900; margin-bottom:1.2rem; }
+  .booking-info p { color:var(--text-muted); line-height:1.8; margin-bottom:2rem; }
+  .booking-perks { display:flex; flex-direction:column; gap:1rem; }
+  .perk {
+    display:flex; align-items:center; gap:1rem;
+    padding:1rem 1.2rem;
+    background:rgba(255,255,255,0.03);
+    border-radius:8px; border:1px solid rgba(255,255,255,0.05);
+  }
+  .perk-icon {
+    width:40px; height:40px; border-radius:8px;
+    background:rgba(201,168,76,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; flex-shrink:0;
+  }
+  .perk-text strong { display:block; font-size:0.9rem; margin-bottom:2px; }
+  .perk-text span { color:var(--text-muted); font-size:0.8rem; }
+
+  .booking-form {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px; padding:2.5rem;
+    backdrop-filter:blur(10px);
+  }
+  .form-title {
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem; margin-bottom:1.8rem;
+    padding-bottom:1rem;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .form-group { margin-bottom:1.3rem; position:relative; }
+  .form-group label {
+    display:block; font-size:0.78rem;
+    color:var(--text-muted); letter-spacing:0.5px;
+    text-transform:uppercase; margin-bottom:8px; font-weight:500;
+  }
+  .form-group input,
+  .form-group select {
+    width:100%; padding:12px 16px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:6px; color:var(--white);
+    font-family:'DM Sans',sans-serif; font-size:0.92rem;
+    transition:border 0.3s;
+    outline:none;
+    appearance:none;
+  }
+  .form-group input:focus,
+  .form-group select:focus { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+  .form-group input.error,
+  .form-group select.error { border-color:#e05252; }
+  .err-msg { color:#e05252; font-size:0.75rem; margin-top:5px; display:none; }
+  .err-msg.show { display:block; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .form-submit {
+    width:100%; padding:15px;
+    background: var(--gold); color:var(--deep);
+    font-weight:700; font-size:1rem;
+    border:none; border-radius:6px; cursor:pointer;
+    margin-top:0.5rem; transition:0.3s;
+    letter-spacing:0.5px;
+  }
+  .form-submit:hover { background:var(--gold-light); transform:translateY(-2px); box-shadow:0 8px 25px rgba(201,168,76,0.35); }
+  .success-msg {
+    display:none; text-align:center; padding:2rem;
+  }
+  .success-msg .check { font-size:3rem; margin-bottom:1rem; }
+  .success-msg h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--gold); margin-bottom:0.5rem; }
+  .success-msg p { color:var(--text-muted); font-size:0.9rem; }
+
+  /* ── ABOUT ── */
+  #about {
+    background: var(--deep);
+    position:relative;
+  }
+  .about-layout {
+    display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;
+  }
+  .about-img-stack { position:relative; height:480px; }
+  .about-img {
+    position:absolute; border-radius:12px;
+    object-fit:cover; box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  .about-img.main {
+    width:75%; height:380px; top:0; left:0;
+    border:3px solid rgba(201,168,76,0.2);
+  }
+  .about-img.sub {
+    width:55%; height:240px; bottom:0; right:0;
+    border:3px solid rgba(201,168,76,0.4);
+  }
+  .exp-badge {
+    position:absolute; top:50%; left:55%;
+    transform:translate(-50%,-50%);
+    background:var(--gold); color:var(--deep);
+    width:100px; height:100px; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:700; box-shadow:0 10px 30px rgba(201,168,76,0.4);
+    z-index:2;
+  }
+  .exp-badge .num { font-family:'Playfair Display',serif; font-size:2rem; line-height:1; }
+  .exp-badge .text { font-size:0.6rem; text-transform:uppercase; letter-spacing:1px; text-align:center; }
+  .about-text .section-title { margin-bottom:1.2rem; }
+  .about-text p { color:var(--text-muted); line-height:1.85; margin-bottom:1.2rem; font-size:0.95rem; }
+  .about-features {
+    display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem;
+  }
+  .feat-item {
+    display:flex; align-items:center; gap:10px;
+    font-size:0.88rem; color:rgba(255,255,255,0.8);
+  }
+  .feat-item::before {
+    content:'✦'; color:var(--gold); flex-shrink:0;
+  }
+
+  /* ── CONTACT ── */
+  #contact { background:#070d1a; }
+  .contact-layout {
+    display:grid; grid-template-columns:1fr 1.4fr; gap:5rem;
+  }
+  .contact-cards { display:flex; flex-direction:column; gap:1.2rem; margin-top:2rem; }
+  .contact-card {
+    display:flex; gap:1.2rem; align-items:flex-start;
+    padding:1.4rem;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:10px; transition:0.3s;
+  }
+  .contact-card:hover { border-color:rgba(201,168,76,0.3); background:rgba(201,168,76,0.04); }
+  .contact-icon {
+    width:46px; height:46px; border-radius:10px;
+    background:rgba(201,168,76,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; flex-shrink:0; color:var(--gold);
+  }
+  .contact-detail strong { display:block; margin-bottom:4px; font-size:0.9rem; }
+  .contact-detail span { color:var(--text-muted); font-size:0.85rem; line-height:1.5; }
+  .map-placeholder {
+    border-radius:16px; overflow:hidden;
+    background: linear-gradient(135deg, #0d1b3e, #1a2a4a);
+    height:100%; min-height:400px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,0.07);
+    position:relative;
+  }
+  .map-grid {
+    position:absolute; inset:0; opacity:0.1;
+    background-image: linear-gradient(rgba(201,168,76,0.5) 1px,transparent 1px),
+                      linear-gradient(90deg,rgba(201,168,76,0.5) 1px,transparent 1px);
+    background-size:40px 40px;
+  }
+  .map-pin { font-size:3rem; z-index:1; }
+  .map-placeholder p { color:var(--text-muted); font-size:0.9rem; z-index:1; margin-top:1rem; }
+  .social-row { display:flex; gap:1rem; margin-top:2rem; }
+  .social-btn {
+    width:44px; height:44px; border-radius:10px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    display:flex; align-items:center; justify-content:center;
+    text-decoration:none; font-size:1.1rem;
+    transition:0.3s;
+  }
+  .social-btn:hover { background:var(--gold); border-color:var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #04080f;
+    padding: 2rem 5%;
+    display:flex; align-items:center; justify-content:space-between;
+    border-top:1px solid rgba(201,168,76,0.1);
+    flex-wrap:wrap; gap:1rem;
+  }
+  .footer-logo {
+    font-family:'Playfair Display',serif;
+    font-size:1.3rem; color:var(--gold); font-weight:900;
+  }
+  footer p { color:var(--text-muted); font-size:0.82rem; }
+  .footer-links { display:flex; gap:2rem; }
+  .footer-links a { color:var(--text-muted); text-decoration:none; font-size:0.82rem; transition:0.2s; }
+  .footer-links a:hover { color:var(--gold); }
+
+  /* ── SCROLL TO TOP ── */
+  #scrollTop {
+    position:fixed; bottom:2rem; right:2rem;
+    width:48px; height:48px; border-radius:50%;
+    background:var(--gold); color:var(--deep);
+    border:none; font-size:1.3rem; cursor:pointer;
+    display:none; align-items:center; justify-content:center;
+    box-shadow:0 5px 20px rgba(201,168,76,0.4);
+    transition:0.3s; z-index:999;
+  }
+  #scrollTop.show { display:flex; }
+  #scrollTop:hover { transform:translateY(-3px); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(40px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .reveal {
+    opacity:0; transform:translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px) {
+    .booking-layout, .about-layout, .contact-layout { grid-template-columns:1fr; gap:3rem; }
+    .about-img-stack { height:300px; }
+    .about-img.main { width:80%; height:260px; }
+    .about-img.sub { width:60%; height:180px; }
+    .stats-bar { grid-template-columns:repeat(2,1fr); }
+    .form-row { grid-template-columns:1fr; }
+  }
+  @media(max-width:680px) {
+    .nav-links { display:none; flex-direction:column; position:fixed; top:70px; left:0; width:100%; background:rgba(10,15,30,0.97); padding:2rem; gap:1.5rem; }
+    .nav-links.open { display:flex; }
+    .hamburger { display:flex; }
+    section { padding: 70px 6%; }
+    .hero-content { left:6%; right:6%; max-width:100%; }
+    .slider-arrows { display:none; }
+    .stats-bar { grid-template-columns:1fr 1fr; }
+    .about-features { grid-template-columns:1fr; }
+    footer { flex-direction:column; text-align:center; }
+    .footer-links { flex-wrap:wrap; justify-content:center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">Travel<span>Explorer</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#booking">Book Now</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="slides">
+    <div class="slide slide-1 active"></div>
+    <div class="slide slide-2"></div>
+    <div class="slide slide-3"></div>
+    <div class="slide slide-4"></div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-tag">✦ Discover the World</span>
+    <h1 class="hero-title">
+      Explore the <em>Wonders</em><br/>of Our World
+    </h1>
+    <p class="hero-sub">Unforgettable journeys crafted for curious souls. From tropical beaches to ancient cities — your next adventure begins here.</p>
+    <div class="hero-btns">
+      <a href="#packages" class="btn-primary">View Packages</a>
+      <a href="#booking" class="btn-outline">Book a Trip</a>
+    </div>
+  </div>
+  <div class="slider-arrows">
+    <button class="arrow" onclick="changeSlide(-1)">▲</button>
+    <button class="arrow" onclick="changeSlide(1)">▼</button>
+  </div>
+  <div class="slider-dots" id="sliderDots"></div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div><div class="stat-num">500+</div><div class="stat-label">Destinations</div></div>
+  <div><div class="stat-num">25K+</div><div class="stat-label">Happy Travellers</div></div>
+  <div><div class="stat-num">12+</div><div class="stat-label">Years Experience</div></div>
+  <div><div class="stat-num">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+</div>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="section-header reveal">
+    <span class="section-label">✦ Top Picks</span>
+    <h2 class="section-title">Our Popular Packages</h2>
+    <p class="section-sub">Hand-curated travel experiences to the world's most breathtaking destinations.</p>
+  </div>
+  <div class="packages-grid">
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=80" class="pkg-img" alt="Goa"/>
+        <span class="pkg-badge">Bestseller</span>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">India</span>
+        <h3 class="pkg-name">Goa Beach Retreat</h3>
+        <p class="pkg-desc">Sun-kissed beaches, vibrant nightlife, colonial heritage, and the freshest seafood — Goa is pure magic.</p>
+        <div class="pkg-meta">
+          <span>📅 5 Nights / 6 Days</span>
+          <span>👥 2 – 8 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹18,999<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&q=80" class="pkg-img" alt="Paris"/>
+        <span class="pkg-badge">Premium</span>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">France</span>
+        <h3 class="pkg-name">Paris City of Lights</h3>
+        <p class="pkg-desc">The Eiffel Tower, charming cafés, world-class art and haute cuisine — Paris will steal your heart forever.</p>
+        <div class="pkg-meta">
+          <span>📅 7 Nights / 8 Days</span>
+          <span>👥 2 – 6 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹1,25,000<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1465056836041-7f43ac27dcb5?w=600&q=80" class="pkg-img" alt="Ooty"/>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">Tamil Nadu, India</span>
+        <h3 class="pkg-name">Ooty Hills Escape</h3>
+        <p class="pkg-desc">Rolling tea gardens, cool mountain air, toy train rides, and breathtaking Nilgiri views await you.</p>
+        <div class="pkg-meta">
+          <span>📅 3 Nights / 4 Days</span>
+          <span>👥 2 – 10 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹9,499<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" class="pkg-img" alt="Bali"/>
+        <span class="pkg-badge">Hot Deal</span>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">Indonesia</span>
+        <h3 class="pkg-name">Bali Island Paradise</h3>
+        <p class="pkg-desc">Ancient temples, terraced rice fields, surf-ready beaches and world-famous Balinese hospitality.</p>
+        <div class="pkg-meta">
+          <span>📅 6 Nights / 7 Days</span>
+          <span>👥 2 – 8 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹65,000<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" class="pkg-img" alt="Kerala"/>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">India</span>
+        <h3 class="pkg-name">Kerala Backwaters</h3>
+        <p class="pkg-desc">Houseboat cruises through serene backwaters, Ayurvedic spa days, and lush green landscapes.</p>
+        <div class="pkg-meta">
+          <span>📅 4 Nights / 5 Days</span>
+          <span>👥 2 – 6 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹14,999<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pkg-card reveal">
+      <div class="pkg-img-wrap">
+        <img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?w=600&q=80" class="pkg-img" alt="Dubai"/>
+        <span class="pkg-badge">Luxury</span>
+      </div>
+      <div class="pkg-body">
+        <span class="pkg-country">UAE</span>
+        <h3 class="pkg-name">Dubai Grandeur</h3>
+        <p class="pkg-desc">Towering skyscrapers, golden deserts, luxury malls and a skyline that defies imagination.</p>
+        <div class="pkg-meta">
+          <span>📅 5 Nights / 6 Days</span>
+          <span>👥 2 – 6 People</span>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹85,000<small>per person</small></div>
+          <a href="#booking" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="booking-layout">
+    <div class="booking-info reveal">
+      <span class="section-label">✦ Reserve Your Spot</span>
+      <h2>Book Your <em style="font-family:Playfair Display,serif;font-style:italic;color:var(--gold)">Dream Trip</em> Today</h2>
+      <p>Fill in your details and our expert travel consultants will craft the perfect itinerary just for you. No commitment, no hidden charges.</p>
+      <div class="booking-perks">
+        <div class="perk">
+          <div class="perk-icon">🛡️</div>
+          <div class="perk-text">
+            <strong>Free Cancellation</strong>
+            <span>Cancel up to 48 hours before departure</span>
+          </div>
+        </div>
+        <div class="perk">
+          <div class="perk-icon">💬</div>
+          <div class="perk-text">
+            <strong>24/7 Support</strong>
+            <span>Our team is always here to help you</span>
+          </div>
+        </div>
+        <div class="perk">
+          <div class="perk-icon">✈️</div>
+          <div class="perk-text">
+            <strong>Flexible Dates</strong>
+            <span>We adjust to your schedule</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-form reveal">
+      <h3 class="form-title">✦ Booking Details</h3>
+      <div id="bookingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fname" placeholder="Your name"/>
+            <div class="err-msg" id="fnameErr">Please enter your name.</div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="femail" placeholder="you@email.com"/>
+            <div class="err-msg" id="femailErr">Enter a valid email.</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="fphone" placeholder="+91 98765 43210"/>
+            <div class="err-msg" id="fphoneErr">Enter a valid phone number.</div>
+          </div>
+          <div class="form-group">
+            <label>No. of Travellers</label>
+            <select id="ftravellers">
+              <option value="">Select</option>
+              <option>1 Person</option>
+              <option>2 People</option>
+              <option>3–5 People</option>
+              <option>6–10 People</option>
+              <option>10+ People</option>
+            </select>
+            <div class="err-msg" id="ftravellersErr">Please select travellers.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <select id="fdest">
+            <option value="">Choose your destination</option>
+            <option>Goa Beach Retreat</option>
+            <option>Paris City of Lights</option>
+            <option>Ooty Hills Escape</option>
+            <option>Bali Island Paradise</option>
+            <option>Kerala Backwaters</option>
+            <option>Dubai Grandeur</option>
+            <option>Other (Custom)</option>
+          </select>
+          <div class="err-msg" id="fdestErr">Please select a destination.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Travel Date</label>
+            <input type="date" id="fdate"/>
+            <div class="err-msg" id="fdateErr">Please choose a travel date.</div>
+          </div>
+          <div class="form-group">
+            <label>Budget Range</label>
+            <select id="fbudget">
+              <option value="">Select budget</option>
+              <option>Under ₹20,000</option>
+              <option>₹20,000 – ₹50,000</option>
+              <option>₹50,000 – ₹1,00,000</option>
+              <option>₹1,00,000+</option>
+            </select>
+          </div>
+        </div>
+        <button class="form-submit" onclick="submitBooking()">🚀 Confirm Booking</button>
+      </div>
+      <div class="success-msg" id="successMsg">
+        <div class="check">🎉</div>
+        <h3>Booking Received!</h3>
+        <p>Thank you! Our team will reach out within 24 hours to confirm your trip details.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-layout">
+    <div class="about-img-stack reveal">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=700&q=80" class="about-img main" alt="Mountains"/>
+      <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=500&q=80" class="about-img sub" alt="Travel"/>
+      <div class="exp-badge">
+        <span class="num">12</span>
+        <span class="text">Years of Travel Magic</span>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <span class="section-label">✦ Who We Are</span>
+      <h2 class="section-title">Your Trusted Travel Companion</h2>
+      <p>At <strong>Travel Explorer</strong>, we believe every journey is a story waiting to be told. Founded in 2012, we have been crafting seamless, memorable travel experiences for over 25,000 adventurers across the globe.</p>
+      <p>Our passionate team of travel experts — many of them avid globetrotters themselves — handpick every hotel, tour, and experience to ensure you get the very best. We don't just book trips; we design memories.</p>
+      <p>Whether you're a solo explorer, a couple seeking romance, a family craving adventure, or a group of friends on a bucket-list journey — we have the perfect package for you.</p>
+      <div class="about-features">
+        <div class="feat-item">Handpicked Destinations</div>
+        <div class="feat-item">Expert Local Guides</div>
+        <div class="feat-item">Best Price Guarantee</div>
+        <div class="feat-item">Custom Itineraries</div>
+        <div class="feat-item">Visa Assistance</div>
+        <div class="feat-item">Travel Insurance</div>
+        <div class="feat-item">Airport Transfers</div>
+        <div class="feat-item">24/7 Live Support</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-label">✦ Get In Touch</span>
+    <h2 class="section-title">We'd Love to Hear From You</h2>
+    <p class="section-sub">Have questions? Our team is always ready to help plan your next adventure.</p>
+  </div>
+  <div class="contact-layout">
+    <div class="reveal">
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <div class="contact-detail">
+            <strong>Phone Numbers</strong>
+            <span>+91 98765 43210<br/>+91 80123 45678</span>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-detail">
+            <strong>Email Us</strong>
+            <span>hello@travelexplorer.in<br/>support@travelexplorer.in</span>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📍</div>
+          <div class="contact-detail">
+            <strong>Our Office</strong>
+            <span>42, Anna Salai, Teynampet<br/>Chennai – 600 018, Tamil Nadu, India</span>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">🕐</div>
+          <div class="contact-detail">
+            <strong>Office Hours</strong>
+            <span>Mon – Sat: 9:00 AM – 7:00 PM<br/>Sunday: 10:00 AM – 4:00 PM</span>
+          </div>
+        </div>
+      </div>
+      <div class="social-row">
+        <a href="#" class="social-btn" title="Facebook">📘</a>
+        <a href="#" class="social-btn" title="Instagram">📸</a>
+        <a href="#" class="social-btn" title="Twitter">🐦</a>
+        <a href="#" class="social-btn" title="YouTube">▶️</a>
+        <a href="#" class="social-btn" title="WhatsApp">💬</a>
+      </div>
+    </div>
+    <div class="map-placeholder reveal">
+      <div class="map-grid"></div>
+      <div class="map-pin">📍</div>
+      <p>Chennai, Tamil Nadu, India</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TravelExplorer</div>
+  <p>© 2025 Travel Explorer. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#packages">Packages</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- SCROLL TOP -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+<script>
+  // ── SLIDER ──
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('sliderDots');
+  slides.forEach((_,i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => goSlide(i);
+    dotsContainer.appendChild(d);
+  });
+  function goSlide(n) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+  }
+  function changeSlide(dir) { goSlide(current + dir); }
+  setInterval(() => changeSlide(1), 5000);
+
+  // ── NAV HAMBURGER ──
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+  });
+
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── SCROLL TOP ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 400);
+  });
+
+  // ── SET MIN DATE ──
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fdate').min = today;
+
+  // ── FORM VALIDATION ──
+  function show(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.classList.add('show');
+  }
+  function hide(id) { document.getElementById(id).classList.remove('show'); }
+  function markError(id) { document.getElementById(id).classList.add('error'); }
+  function clearError(id) { document.getElementById(id).classList.remove('error'); }
+
+  function submitBooking() {
+    let valid = true;
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    const phone = document.getElementById('fphone').value.trim();
+    const travellers = document.getElementById('ftravellers').value;
+    const dest = document.getElementById('fdest').value;
+    const date = document.getElementById('fdate').value;
+
+    // Name
+    if(!name) { show('fnameErr','Please enter your full name.'); markError('fname'); valid=false; }
+    else { hide('fnameErr'); clearError('fname'); }
+
+    // Email
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailRe.test(email)) { show('femailErr','Enter a valid email address.'); markError('femail'); valid=false; }
+    else { hide('femailErr'); clearError('femail'); }
+
+    // Phone
+    const phoneRe = /^[+]?[\d\s\-]{8,15}$/;
+    if(!phoneRe.test(phone)) { show('fphoneErr','Enter a valid phone number.'); markError('fphone'); valid=false; }
+    else { hide('fphoneErr'); clearError('fphone'); }
+
+    // Travellers
+    if(!travellers) { show('ftravellersErr','Please select number of travellers.'); markError('ftravellers'); valid=false; }
+    else { hide('ftravellersErr'); clearError('ftravellers'); }
+
+    // Destination
+    if(!dest) { show('fdestErr','Please choose a destination.'); markError('fdest'); valid=false; }
+    else { hide('fdestErr'); clearError('fdest'); }
+
+    // Date
+    if(!date) { show('fdateErr','Please select a travel date.'); markError('fdate'); valid=false; }
+    else { hide('fdateErr'); clearError('fdate'); }
+
+    if(valid) {
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    }
+  }
+</script>
+</body>
+</html>
